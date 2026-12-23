@@ -35,7 +35,7 @@ if __name__ == '__main__':
     tradeoff_specs = [
         ("total_cost_per_paper", "Total cost per paper (USD, log scale)",
          "Cost vs. Weighted Combined Score", "cost_plot_1_cost_vs_weighted_combined.png"),
-        ("storage_mb_per_paper", "Storage per paper (MB, log scale)",
+        ("storage_mb", "Storage footprint (MB, log scale)",
          "Storage vs. Weighted Combined Score", "cost_plot_2_storage_vs_weighted_combined.png"),
         ("avg_gpu_util", "Average GPU utilization (%)",
          "GPU Usage vs. Weighted Combined Score", "cost_plot_3_gpu_vs_weighted_combined.png"),
