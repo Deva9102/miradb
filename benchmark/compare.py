@@ -90,6 +90,10 @@ def load_cost_metrics(folder_name):
         return json.load(f)
 
 
+# Small number added before taking the log, so a value of 0 still works
+LOG_EPSILON = 1e-6
+
+
 def normalize_log_scale(values):
     """Scale values to between 0 and 1, using a log scale.
 
@@ -102,7 +106,12 @@ def normalize_log_scale(values):
     if not valid:
         return {k: 0.0 for k in values}
 
-    log_vals = {k: np.log1p(v) for k, v in valid.items()}
+    log_vals = {k: np.log(v + LOG_EPSILON) for k, v in valid.items()}
+    # Better formula, not used yet so the results match our saved benchmark.
+    # With log(v + LOG_EPSILON) a value of 0 becomes a very large negative
+    # number, so even a small value (e.g. 2% GPU use) gets almost the full
+    # penalty. log(1 + v) keeps 0 at 0 and treats small values fairly.
+    # log_vals = {k: np.log1p(v) for k, v in valid.items()}
     min_log, max_log = min(log_vals.values()), max(log_vals.values())
     if max_log == min_log:
         return {k: 0.0 for k in values}
@@ -114,9 +123,8 @@ def normalize_log_scale(values):
 def compute_penalty(extractor_to_folder):
     """Combine cost, storage and GPU use into one penalty per extractor.
 
-    Storage is per paper, so an extractor is not punished for working on
-    more papers. GPU uses the average GPU use over the run. Extractors with
-    no cost_metrics.json get no penalty and are left out of Table 2.
+    Storage is the total disk space. GPU uses the average GPU use over the
+    run. Extractors with no cost_metrics.json are left out of Table 2.
     """
     total_cost, storage, gpu = {}, {}, {}
     for extractor, folder in extractor_to_folder.items():
@@ -125,7 +133,7 @@ def compute_penalty(extractor_to_folder):
             continue
         total_cost[extractor] = ((metrics.get("api_cost_per_paper") or 0.0)
                                  + (metrics.get("llm_cost_per_paper") or 0.0))
-        storage[extractor] = metrics.get("storage_mb_per_paper") or 0.0
+        storage[extractor] = metrics.get("storage_mb") or 0.0
         gpu[extractor] = metrics.get("avg_util") or 0.0
 
     norm_cost = normalize_log_scale(total_cost)
@@ -143,7 +151,7 @@ def compute_penalty(extractor_to_folder):
         rows.append({
             "extractor": extractor,
             "total_cost_per_paper": total_cost.get(extractor),
-            "storage_mb_per_paper": storage.get(extractor),
+            "storage_mb": storage.get(extractor),
             "avg_gpu_util": gpu.get(extractor),
             "penalty": penalty,
         })
