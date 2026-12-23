@@ -63,6 +63,7 @@ TM_FOLDER_NAMES = {
     "llamaparse": "llamaparse_text",
     "reducto": "reducto_text",
     "glmocr": "glm_ocr",
+    "glmocr_hf": "glmocr_hf",
     "nougat": "nougat_text",
 }
 
@@ -78,12 +79,13 @@ RAW_FOLDER_NAMES = {
     "llamaparse": "llamaparse",
     "reducto": "reducto",
     "glmocr": "glmocr",
+    "glmocr_hf": "glmocr_selfhosted",
     "nougat": "nougat",
 }
 
 # All extractors that --extractor accepts.
 EXTRACTORS = ["mineru", "marker", "xml", "chandra", "docling", "pix2text",
-              "paddleocr", "llamaparse", "reducto", "glmocr", "nougat"]
+              "paddleocr", "llamaparse", "reducto", "glmocr", "glmocr_hf", "nougat"]
 
 
 def setup_logging(run_stamp):
